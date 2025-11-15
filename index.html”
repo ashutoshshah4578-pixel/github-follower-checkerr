@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GitHub Recent Followers/Following</title>
+</head>
+<body>
+  <h1>GitHub Followers Checker</h1>
+  <input type="text" id="username" placeholder="Enter GitHub username">
+  <button onclick="getFollowers()">See Recent Followers</button>
+  <button onclick="getFollowing()">See Recent Following</button>
+  <div id="results"></div>
+
+  <script>
+    async function fetchData(type) {
+      const username = document.getElementById('username').value;
+      if (!username) return alert('Enter a username');
+
+      const url = `https://api.github.com/users/${username}/${type}`;
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        document.getElementById('results').innerText = 'User not found or API error';
+        return;
+      }
+
+      const data = await response.json();
+      document.getElementById('results').innerHTML =
+        `<h2>Recent ${type}</h2>` +
+        '<ul>' +
+        data.slice(0, 10).map(u =>
+          `<li>
+            <img src="${u.avatar_url}" width="32" style="vertical-align: middle;">
+            <a href="${u.html_url}" target="_blank">${u.login}</a>
+           </li>`).join('') +
+        '</ul>';
+    }
+
+    function getFollowers() { fetchData('followers'); }
+    function getFollowing() { fetchData('following'); }
+  </script>
+</body>
+</html>
